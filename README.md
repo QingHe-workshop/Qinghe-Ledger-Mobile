@@ -2,7 +2,7 @@
 
 一款无需登录的 Android 记账应用。账本保存在手机上，离线也能记账、查账和看统计。
 
-[下载 Android 版 1.1.1](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/tag/v1.1.1) · [界面预览](界面预览.png)
+[下载 Android 1.1.4 APK](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.4/Qinghe-Ledger-Mobile-1.1.4.apk) · [SHA-256 校验文件](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.4/Qinghe-Ledger-Mobile-1.1.4.apk.sha256) · [最新正式版](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/latest) · [界面预览](界面预览.png)
 
 ## 主要功能
 
@@ -14,8 +14,9 @@
 
 ## 安装与更新
 
-- **安装**　适用于 Android 10 及以上版本。在手机上下载并打开发布页中的 `.apk` 文件即可安装。
-- **旧版升级到 1.1.1**　签名已更换，无法覆盖安装。**卸载会清除本地账本。** 如有数据，请先按下方步骤将完整备份 ZIP 保存到卸载后仍保留的位置，确认保存成功且可恢复后，再卸载旧版、安装新版并导入。若不确定，请勿卸载。
+- **首次安装**　适用于 Android 10 及以上版本。在手机上下载并打开 APK 即可安装。
+- **升级到 1.1.4**　先在「我的 → 完整备份 ZIP」保存账本。使用相同签名的版本（如官方 1.1.1）可直接覆盖安装。若系统提示签名不匹配，请停止安装，保留原应用和账本。
+- **从 1.1.0 或更早的官方版本迁移**　1.1.1 更换了签名，旧签名版本无法直接覆盖安装。**卸载会清除本地账本。** 请先将完整备份 ZIP 保存到卸载后仍保留的位置，在「导入与恢复」核对预览。确认备份可恢复后，再卸载旧版、安装新版并导入。若不确定，请勿卸载。
 
 ## 备份与换机
 
