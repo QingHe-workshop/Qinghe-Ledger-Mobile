@@ -56,7 +56,24 @@ final class RestoreChecks {
         check(db.query("SELECT * FROM bills b JOIN categories c ON b.category=c.id AND c.kind=b.kind").length()==8);
         System.out.println("PASS upgrade 1.0.2: separate kinds, custom labels, legacy categories, soft deletes, photos, timestamps and foreign keys");
     }
+    static void legacyFixture() throws Exception {
+        for(String ext:new String[]{"zip","csv"}){
+            Ledger read=fresh();
+            File dir=Files.createTempDirectory("qinghe-legacy").toFile();
+            Archive inspect=new Archive(read,dir,RestoreChecks::thumb);
+            File f=new File("fixtures/1.1.4."+ext);
+            check(inspect.read(f,false).getInt("added")==2&&read.meta().getInt("count")==0);
+            JSONObject result=inspect.read(f,true);
+            check(result.getInt("added")==2&&result.getInt("newPhotos")==(ext.equals("zip")?1:0));
+            check(inspect.read(f,true).getInt("skipped")==2);
+            check(read.db.query("SELECT b.id FROM bills b JOIN categories c ON b.category=c.id AND c.kind=b.kind "+
+                "JOIN relations r ON r.bill=b.id JOIN tags t ON t.id=r.tag "+
+                "WHERE cents=199999 AND day='2024-02-29' AND c.name='同名分类' AND t.name='旧版测试' AND note='折行\n测试🌿'").length()==2);
+        }
+        System.out.println("PASS 1.1.4 ZIP + CSV fixtures, namesake labels, photos, leap day, duplicate skip");
+    }
     static void run()throws Exception {
+        legacyFixture();
         migrate();
         File dir=Files.createTempDirectory(Paths.get(".cache"),"restore-").toFile();
         File source=new File(dir,"source"),target=new File(dir,"restore"),file=new File(dir,"backup.zip");
@@ -83,8 +100,12 @@ final class RestoreChecks {
         try(Writer w=Files.newBufferedWriter(csv.toPath())){check(new Backup(l).write(w)==2);}
         Ledger plain=fresh();
         Archive csvImport=new Archive(plain,target,RestoreChecks::thumb);
-        check(csvImport.read(csv,false).getInt("added")==2&&plain.meta().getInt("count")==0);
-        check(!csvImport.read(csv,true).getBoolean("full"));
+        JSONObject estimate=csvImport.read(csv,false);
+        check(estimate.getInt("added")==2&&plain.meta().getInt("count")==0);
+        check(estimate.getInt("newCategories")==2&&estimate.getInt("newTags")==1);
+        JSONObject applied=csvImport.read(csv,true);
+        check(!applied.getBoolean("full")&&applied.getInt("newCategories")==2&&applied.getInt("newTags")==1);
+        check(csvImport.read(csv,false).getInt("newTags")==0);
         check(plain.one("SELECT photos FROM bills WHERE id=?",key).getString("photos").equals("[]"));
         check(plain.db.query("SELECT * FROM categories WHERE name='项目'").length()==2);
         check(plain.one("SELECT day,note,cents FROM bills WHERE id=?",key).getString("note").equals(note));

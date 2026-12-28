@@ -1,4 +1,8 @@
-plugins { id 'com.android.application' }
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
 
 android {
     namespace 'cn.qinghe.ledger'
@@ -7,15 +11,44 @@ android {
         applicationId 'cn.qinghe.ledger'
         minSdk 29
         targetSdk 35
-        versionCode 9
-        versionName '1.1.4'
+        versionCode 20
+        versionName '2.0'
+        manifestPlaceholders = [label: '青禾记账', linkScheme: 'qinghe']
     }
+    buildTypes {
+        preview {
+            debuggable false
+            applicationIdSuffix '.v2preview'
+            versionNameSuffix '-preview'
+            manifestPlaceholders = [label: '青禾记账·2.0 试用', linkScheme: 'qinghe-v2preview']
+            signingConfig signingConfigs.debug
+        }
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+            // Give each native Activity scenario a new Android runtime and Compose owner.
+            forkEvery = 1
+            maxHeapSize = '2048m'
+        }
+    }
+    buildFeatures { compose true }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
+    kotlinOptions { jvmTarget = '17' }
 }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+    implementation fileTree(dir: 'libs', include: ['core-*.jar', 'okhttp-*.jar', 'okio-*.jar'])
+    implementation platform('androidx.compose:compose-bom:2024.09.03')
+    implementation 'androidx.activity:activity-compose:1.9.2'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6'
+    implementation 'androidx.compose.material3:material3'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'androidx.compose.ui:ui-test-junit4:1.7.3'
 }

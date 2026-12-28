@@ -168,7 +168,10 @@ final class Ledger {
     }
     String save(JSONObject p) throws Exception {
         boolean fresh=p.optString("id","").isEmpty();
-        String key=fresh?id():p.getString("id"), type=kind(p.getString("kind")), day=date(p.getString("day"));
+        String supplied=fresh?p.optString("draftId",""):p.getString("id");
+        final String key=supplied.isEmpty()?id():supplied;
+        require(UUID.fromString(key).toString().equals(key),"账单编号无效");
+        String type=kind(p.getString("kind")), day=date(p.getString("day"));
         String cat=p.getString("category"), note=p.getString("note");
         long amount=money(p.getString("amount")), t=System.currentTimeMillis();
         JSONArray photos=p.getJSONArray("photos"), tags=p.getJSONArray("tags");

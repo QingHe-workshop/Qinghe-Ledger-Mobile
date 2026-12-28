@@ -10,3 +10,4 @@ signing/
 tooling/
 tests/.cache/
 tests/node_modules/
+.kotlin/
