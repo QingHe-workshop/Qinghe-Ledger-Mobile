@@ -129,6 +129,7 @@ final class Backup {
                 (tag?tags:cats).put((tag?"":v.getString("kind"))+v.getString("name"),v.getString("id"));
             }
         }
+        int oldCategories=cats.size(), oldTags=tags.size();
         Set<String> existing=new HashSet<>();
         JSONArray live=db.query("SELECT id FROM bills WHERE deleted_at IS NULL");
         for(int i=0;i<live.length();i++) existing.add(live.getJSONObject(i).getString("id"));
@@ -160,8 +161,8 @@ final class Backup {
                     String catKey=type+name;
                     String restored=images==null?null:images.load(new JSONArray(v.get(12)),commit&&add,add);
                     if(add) counts[0]++; else counts[1]++;
+                    if(add&&!cats.containsKey(catKey)) cats.put(catKey,commit?store.newLabel(false,name,emoji,type,legacy(type,name)):"");
                     if(commit&&add){
-                        if(!cats.containsKey(catKey)) cats.put(catKey,store.newLabel(false,name,emoji,type,legacy(type,name)));
                         JSONObject old=store.one("SELECT photos FROM bills WHERE id=? AND deleted_at IS NOT NULL",key);
                         if(old!=null) db.execute("DELETE FROM bills WHERE id=?",key);
                         db.execute("INSERT INTO bills VALUES(?,?,?,?,?,?,?,?,?,NULL)",key,type,cents,day,cats.get(catKey),note,
@@ -170,8 +171,8 @@ final class Backup {
                     for(int i=0;i<info.length();i++){
                         JSONObject t=info.getJSONObject(i);
                         String tagName=title(t.getString("name")), tagEmoji=icon(t.getString("emoji"));
+                        if(add&&!tags.containsKey(tagName)) tags.put(tagName,commit?store.newLabel(true,tagName,tagEmoji,"",false):"");
                         if(commit&&add){
-                            if(!tags.containsKey(tagName)) tags.put(tagName,store.newLabel(true,tagName,tagEmoji,"",false));
                             db.execute("INSERT OR IGNORE INTO relations VALUES(?,?)",key,tags.get(tagName));
                         }
                     }
@@ -184,7 +185,7 @@ final class Backup {
         };
         if(commit) db.atomic(scan); else scan.run();
         return obj("added",counts[0],"skipped",counts[1],"samples",samples,
-            "newCategories",images==null?0:images.newCategories,"newTags",images==null?0:images.newTags,
+            "newCategories",cats.size()-oldCategories,"newTags",tags.size()-oldTags,
             "full",images!=null,"photos",images==null?0:images.total,"newPhotos",images==null?0:images.added);
     }
 }

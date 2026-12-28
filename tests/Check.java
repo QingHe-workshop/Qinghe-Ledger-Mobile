@@ -124,31 +124,6 @@ public final class Check {
         check(l.list(filters.put("offset",6660)).getJSONArray("rows").length()==6);
     }
     public static void main(String[] args) throws Exception {
-        Ledger l=fresh();
-        if(args.length==0){run(l);return;}
-        File dir=new File(".cache/ui-photos"),file=new File(".cache/ui-backup.zip");
-        dir.mkdirs();
-        RestoreChecks.jpeg(new File(dir,"abcdef01-0000-0000-aaaa-123456789012.jpg"));
-        BufferedReader in=new BufferedReader(new InputStreamReader(System.in,"UTF-8"));
-        String line;
-        while((line=in.readLine())!=null){
-            JSONObject request=new JSONObject(line);
-            try{
-                Archive archive=new Archive(l,dir,RestoreChecks::thumb);
-                Object value;
-                switch(request.getString("op")){
-                    case "testArchive":
-                        try(OutputStream out=new FileOutputStream(file)){value=archive.write(out);}
-                        l.db.execute("INSERT INTO exports VALUES(?,?,?,1)",id(),System.currentTimeMillis(),"test");
-                        break;
-                    case "testFresh":l=fresh();value=true;break;
-                    case "testPreview":value=archive.read(file,false).put("name","青禾完整备份-测试.zip");break;
-                    case "restore":value=archive.read(file,true);break;
-                    case "cancelRestore":value=true;break;
-                    default:value=l.call(request.getString("op"),request.getJSONObject("p"));
-                }
-                System.out.println(obj("value",value));
-            }catch(Exception e){System.out.println(obj("error",e.toString()));}
-        }
+        run(fresh());
     }
 }

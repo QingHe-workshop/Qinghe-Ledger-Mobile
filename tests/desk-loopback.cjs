@@ -144,6 +144,8 @@ async function main(){
  assert.equal((await state('error')).hosts[0].revoked,true)
  command('inspect');assert.equal((await state('inspect')).keys,0)
  command('connect',{id:host});await state('invalid')
+ // A queued pause can emit an idle status after resume. Only inspect the forget response.
+ states.length=0
  command('forget',{id:host});assert.equal((await state('idle')).hosts.length,0)
  console.log('PASS real WSS loopback: TLS pin mismatch, premature read rejection, denial, double confirm, recovery without reapply, signature verification, live data, no writes, revision, foreground, reconnect, re-pair, revoke and forget')
 }

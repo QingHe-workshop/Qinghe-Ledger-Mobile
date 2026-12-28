@@ -9,7 +9,7 @@ import java.io.*;
 
 /** Only per-URI grants can reach these short-lived camera/share files. */
 public final class ExchangeProvider extends ContentProvider {
-    static Uri uri(File f){return new Uri.Builder().scheme("content").authority("cn.qinghe.ledger.exchange").appendPath(f.getName()).build();}
+    static Uri uri(Context context, File f){return new Uri.Builder().scheme("content").authority(context.getPackageName()+".exchange").appendPath(f.getName()).build();}
     public boolean onCreate(){return true;}
     private File resolve(Uri u){
         String n=u.getLastPathSegment();

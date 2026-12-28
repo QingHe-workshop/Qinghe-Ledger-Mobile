@@ -1,4 +1,17 @@
-pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+pluginManagement {
+    repositories {
+        if (providers.gradleProperty('offlineRepo').isPresent()) maven { url = uri(providers.gradleProperty('offlineRepo').get()) }
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        if (providers.gradleProperty('offlineRepo').isPresent()) maven { url = uri(providers.gradleProperty('offlineRepo').get()) }
+        google()
+        mavenCentral()
+    }
+}
 rootProject.name = 'Qinghe'
 include ':app'

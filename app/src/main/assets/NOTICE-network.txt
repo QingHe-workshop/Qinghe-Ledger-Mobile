@@ -1,4 +1,4 @@
-青禾记账 1.1.4
+青禾记账 2.0
 
 The following components are provided under the Apache License, Version 2.0.
 See LICENSE-Apache-2.0.txt for the license text.
@@ -10,7 +10,10 @@ OkHttp 4.12.0 and Okio JVM 3.6.0 — Square, Inc. and contributors
 https://github.com/square/okhttp
 https://github.com/square/okio
 
-Kotlin Standard Library 1.9.10 and Java Annotations 13.0 — JetBrains s.r.o. and contributors
+AndroidX, Jetpack Compose and Material 3 — Android Open Source Project contributors
+https://developer.android.com/jetpack
+
+Kotlin Standard Library, Kotlin Coroutines and Java Annotations — JetBrains s.r.o. and contributors
 https://github.com/JetBrains/kotlin
 https://github.com/JetBrains/java-annotations
 

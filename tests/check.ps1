@@ -1,5 +1,6 @@
-param([switch]$Ui,[switch]$Link)
+param([switch]$Ui,[switch]$Link,[string]$Gradle=(Join-Path $PSScriptRoot "../gradlew.bat"),[string]$OfflineRepo)
 $ErrorActionPreference='Stop'
+if ($OfflineRepo) { $OfflineRepo = (Resolve-Path -LiteralPath $OfflineRepo).Path }
 Set-Location $PSScriptRoot
 $cache=Join-Path $PSScriptRoot '.cache'
 New-Item -ItemType Directory -Force -Path $cache,"$cache/classes" | Out-Null
@@ -26,6 +27,8 @@ if($Link){
     if($LASTEXITCODE -ne 0){throw 'Loopback tests failed'}
 }
 if($Ui){
-    node.exe ui.cjs
+    $tasks = @('-p', '..', ':app:testPreviewUnitTest')
+    if ($OfflineRepo) { $tasks += "-PofflineRepo=$OfflineRepo" }
+    & $Gradle @tasks
     if($LASTEXITCODE -ne 0){throw 'UI tests failed'}
 }

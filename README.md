@@ -1,25 +1,72 @@
-# 青禾记账 · 手机版
+# 青禾记账 · Android
 
-一款无需登录的 Android 记账应用。账本保存在手机上，离线也能记账、查账和看统计。
+离线记录日常收支，按月查看结余、分类和趋势。账本和照片保存在手机上，无需注册。支持 Android 10 及以上。
 
-[下载 Android 1.1.4 APK](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.4/Qinghe-Ledger-Mobile-1.1.4.apk) · [SHA-256 校验文件](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.4/Qinghe-Ledger-Mobile-1.1.4.apk.sha256) · [最新正式版](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/latest) · [界面预览](界面预览.png)
+[下载 1.1.4 正式版 APK](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.4/Qinghe-Ledger-Mobile-1.1.4.apk) · [SHA-256 校验文件](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.4/Qinghe-Ledger-Mobile-1.1.4.apk.sha256) · [手机版主页](https://fengshaw1.github.io/Qinghe-Ledger-Mobile/) · [电脑版](https://fengshaw1.github.io/Qinghe-Ledger-Desktop/)
 
-## 主要功能
+| 版本 | 获取方式 | 适合谁 |
+| --- | --- | --- |
+| **1.1.4 正式版** | [发布说明和安装包](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/tag/v1.1.4) | 日常使用，继续使用已有账本 |
+| **2.0 原生试用版** | [从主分支构建](#构建和测试) · [验收记录](验收记录.md) | 体验新界面、测试备份兼容性 |
 
-- **记收支**　点底部的「＋」记录支出或收入，可添加备注、多个标签和图片。漏记了就到「日历」选一天补记。
-- **查账单**　按月查看收支和结余，按备注搜索，或按日期、收支类型、分类、标签和有无图片筛选。
-- **看统计**　选择时段查看分类占比和收支趋势。点支出热力图中的日期，可查看当天的支出明细。
-- **个性化设置**　在「我的」管理分类和标签，切换深色模式和主题色。点账单页的眼睛图标可隐藏金额。
-- **连接电脑**　手机和电脑接入同一局域网后，在「我的 → 连接电脑」扫描配套电脑端的二维码。授权后，电脑可查看全部账单和统计，无法修改账单或查看照片。
+升级正式版前，请先在「我的 → 完整备份 ZIP」保存账本。1.1.1 起正式签名已更换。使用 1.1.0 或更早版本时，请把备份保存在卸载后仍可访问的位置，验证能恢复后再迁移。**如果提示签名不匹配，请保留原应用，卸载会清除本地账本。**
 
-## 安装与更新
+## 2.0 原生试用版
 
-- **首次安装**　适用于 Android 10 及以上版本。在手机上下载并打开 APK 即可安装。
-- **升级到 1.1.4**　先在「我的 → 完整备份 ZIP」保存账本。使用相同签名的版本（如官方 1.1.1）可直接覆盖安装。若系统提示签名不匹配，请停止安装，保留原应用和账本。
-- **从 1.1.0 或更早的官方版本迁移**　1.1.1 更换了签名，旧签名版本无法直接覆盖安装。**卸载会清除本地账本。** 请先将完整备份 ZIP 保存到卸载后仍保留的位置，在「导入与恢复」核对预览。确认备份可恢复后，再卸载旧版、安装新版并导入。若不确定，请勿卸载。
+主分支基于 1.1.4 将界面重写为 Kotlin 和 Jetpack Compose，沿用 SQLite 账本、备份格式和电脑端只读协议。录入时金额始终可见，切换月份或筛选条件会丢弃旧分页结果。点统计图可回看对应的账单。
 
-## 备份与换机
+| 账单首页 | 快速录入 | 按日补记 | 支出热力图 |
+| --- | --- | --- | --- |
+| ![账单首页](docs/native-v2/saved.png) | ![录入支出](docs/native-v2/entry.png) | ![日历](docs/native-v2/calendar.png) | ![统计](docs/native-v2/stats.png) |
 
-- **完整备份**　在「我的 → 完整备份 ZIP」保存账单、分类、标签和图片。备份文件未加密，请妥善保管。
-- **换机恢复**　把 ZIP 复制到新手机，在「我的 → 导入与恢复」选择原文件，核对预览后确认导入，无需解压。
-- **导出表格**　在「我的 → 导出 CSV」保存可用 Excel 或 WPS 打开的表格。CSV 不含图片，换机请优先导入 ZIP。
+截图使用模拟数据。可在[手机版主页](https://fengshaw1.github.io/Qinghe-Ledger-Mobile/#native)查看大图。
+
+试用版名为「青禾记账·2.0 试用」，包名 `cn.qinghe.ledger.v2preview`。可和正式版并存，两个应用分别保存账本、附件、主题及电脑授权。请保留正式版及其原始备份。
+
+- 从底部「＋」开始，输入收入或支出，可选日期、分类、标签、照片和备注。点账单编辑或删除，删除后可撤销。日历的千、万等缩写为四舍五入，点日期查看精确值。
+- 在账单顶部选择月份、搜索备注或组合筛选。点击眼睛隐藏金额。统计支持自选时段、热力图、分类占比、趋势和标签明细。
+- 在「我的」管理分类和标签、切换主题、导入和导出。完整 ZIP 包含图片，CSV 只保留表格。文件未加密，请妥善保管。导入按账单 ID 判断重复，保留本机已有记录。
+- 连接同一局域网后，在试用应用「我的 → 连接电脑」内扫码或粘贴电脑端生成的配对码。核对指纹和申请编号后在电脑上批准。电脑仅能在手机应用前台读取账单、统计及图片数量。正式版的 qinghe 链接仍由正式版处理。
+
+## 构建和测试
+
+需要 JDK 17、Android SDK Platform 35、Build Tools 34.0.0，以及 JAVA_HOME 与 ANDROID_HOME。项目使用 Gradle 8.9、Android Gradle Plugin 8.7.3、Kotlin 2.0.21 和 Compose BOM 2024.09.03。正常环境可用 Gradle Wrapper，首次构建和 Robolectric 运行需要下载依赖。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Check
+```
+
+如已准备 Gradle 8.9、SDK、Gradle 和 Robolectric 缓存，可直接使用本地 Gradle。下面以 PowerShell 为例，按本机环境替换路径。`tooling/m2` 为可选的本地 Maven 仓库，需自行准备。只构建时可以移除 `-Check`。
+
+```powershell
+$env:JAVA_HOME = 'C:\Android\jdk-17.0.21.1+2'
+$env:ANDROID_HOME = 'C:\Android\sdk'
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+$gradle = 'C:\Android\gradle-8.9\bin\gradle.bat'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Gradle $gradle -OfflineRepo tooling/m2 -Offline -Check
+```
+
+输出为 `build/preview/Qinghe-Ledger-Mobile-2.0-preview.apk` 及同名 .sha256。preview 禁止调试，使用本机 Android 测试证书。不同机器签名可能不同。release 保留正式包名 cn.qinghe.ledger，仓库和构建脚本不包含正式签名信息。构建脚本没有安装或发布步骤。
+
+独立运行 SQLite、迁移、备份和配对协议回归需要 Java 17。可选的 -Link 使用 Node.js、ws 8.18.3 及 JDK keytool，在本机回环地址运行临时电脑端。
+
+```powershell
+npm.cmd install --prefix tests --ignore-scripts --no-save --no-package-lock --no-audit --no-fund ws@8.18.3
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/check.ps1 -Link
+```
+
+## 维护入口
+
+单一 app 模块，代码在 `app/src/main/java/cn/qinghe/ledger`。
+
+| 文件 | 职责 |
+| --- | --- |
+| MainActivity.kt、Components.kt | 系统文件、相机和扫码结果，窗口、主题、弹窗及导航 |
+| BookModel.kt、Models.kt | 状态、串行后台读写、分页请求校验、草稿和整分金额 |
+| Book.kt、Editor.kt、Labels.kt | 账单、日历、录入、图片、分类标签 |
+| Statistics.kt、SettingsPage.kt | 图表、备份、授权与电脑连接 |
+| BookDb.java、Ledger.java | SQLite 版本 2、历史数据迁移、校验与聚合 |
+| Transfers.java、Archive.java、Backup.java、ExchangeProvider.java | 图片处理、ZIP、CSV 和按 URI 授权分享 |
+| AndroidDesk.java、DeskLink.java、DeskProtocol.java、DesktopReads.java、ScanActivity.java | 设备密钥、扫码与局域网只读协议 |
+
+第三方许可随 assets 打包，Lucide 图标以 Android 矢量资源提供。app/libs 下旧版 Kotlin 标准库和注解仅供独立 Java 测试使用，Android 构建由 Gradle 解析 Kotlin 运行库。
