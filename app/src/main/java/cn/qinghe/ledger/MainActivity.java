@@ -28,6 +28,8 @@ public final class MainActivity extends Activity {
     private WebView web;
     private FrameLayout frame;
     private TextView launchMessage;
+    private final Handler ui=new Handler(Looper.getMainLooper());
+    private final Runnable launchTimeout=this::showLaunchFailure;
     private volatile boolean connected=false;
     private DeskLink desk;
     private String incoming;
@@ -40,7 +42,6 @@ public final class MainActivity extends Activity {
     private boolean ready=false;
     private final List<String> pending=new ArrayList<>();
 
-    @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         db=new BookDb(getApplicationContext());
@@ -57,16 +58,16 @@ public final class MainActivity extends Activity {
         snapshot=new File(getCacheDir(),"restore.tmp");
         if(state!=null){
             restored=state.getString("draft","");
+            draft=restored;
             camera=state.getString("camera","");
+            if(incoming==null)incoming=state.getString("incoming");
         }
         frame=new FrameLayout(this);
-        web=new WebView(this);
-        frame.addView(web);
         launchMessage=new TextView(this);
         launchMessage.setGravity(Gravity.CENTER);
         launchMessage.setTextSize(16);
+        launchMessage.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         launchMessage.setText("正在打开青禾记账…");
-        launchMessage.setVisibility(View.GONE);
         frame.addView(launchMessage);
         setContentView(frame);
         if(Build.VERSION.SDK_INT>=30){
@@ -78,6 +79,18 @@ public final class MainActivity extends Activity {
             });
         }
         colors();
+        ui.postDelayed(launchTimeout,12000);
+        try{openWebView();}catch(RuntimeException e){
+            android.util.Log.e("Qinghe", "Unable to initialize WebView", e);
+            showLaunchFailure();
+        }
+    }
+    @SuppressLint("SetJavaScriptEnabled")
+    private void openWebView(){
+        web=new WebView(this);
+        web.setBackgroundColor(surfaceColor());
+        web.setVisibility(View.INVISIBLE);
+        frame.addView(web,0);
         WebSettings s=web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setAllowFileAccess(false);
@@ -91,6 +104,17 @@ public final class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient(){
             @Override public void onReceivedError(WebView w, WebResourceRequest request, WebResourceError error){
                 if(request.isForMainFrame())showLaunchFailure();
+            }
+            @Override public void onReceivedHttpError(WebView w, WebResourceRequest request, WebResourceResponse error){
+                if(request.isForMainFrame())showLaunchFailure();
+            }
+            @Override public boolean onRenderProcessGone(WebView w,RenderProcessGoneDetail detail){
+                if(ready)return false;
+                frame.removeView(w);
+                web=null;
+                w.destroy();
+                showLaunchFailure();
+                return true;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r){return true;}
             @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){
@@ -112,23 +136,37 @@ public final class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Native(),"Phone");
-        worker.execute(()->{
-            File[] list=getCacheDir().listFiles();
-            if(list!=null) for(File f:list) if((f.getName().startsWith("Qinghe-")||f.getName().startsWith("capture-")||f.equals(snapshot))&&
-                f.lastModified()<System.currentTimeMillis()-86400000L) f.delete();
-            cleanupPictures();
-        });
-        web.postDelayed(()->{
-            if(!ready&&!isDestroyed())launchMessage.setVisibility(View.VISIBLE);
-        },700);
-        web.postDelayed(this::showLaunchFailure,12000);
         web.loadUrl("https://"+HOST+"/index.html");
+    }
+    private void cleanupAfterLaunch(){
+        File[] list=getCacheDir().listFiles();
+        if(list!=null) for(File f:list) if((f.getName().startsWith("Qinghe-")||f.getName().startsWith("capture-")||f.equals(snapshot))&&
+            f.lastModified()<System.currentTimeMillis()-86400000L) f.delete();
+        cleanupPictures();
     }
     private void showLaunchFailure(){
         if(ready||isFinishing()||isDestroyed())return;
+        ui.removeCallbacks(launchTimeout);
         launchMessage.setText("暂时无法打开账本\n\n点此重试");
         launchMessage.setOnClickListener(v->recreate());
+        launchMessage.setFocusable(true);
         launchMessage.setVisibility(View.VISIBLE);
+    }
+    private void revealBook(){
+        if(web==null||ready||isFinishing()||isDestroyed())return;
+        ready=true;
+        ui.removeCallbacks(launchTimeout);
+        if(frame.isHardwareAccelerated())frame.getViewTreeObserver().registerFrameCommitCallback(this::bookDrawn);
+        else frame.post(this::bookDrawn);
+        web.setVisibility(View.VISIBLE);
+        launchMessage.setVisibility(View.GONE);
+        for(String code:pending)web.evaluateJavascript(code,null);
+        pending.clear();
+        if(resumed)resumeDesk();
+        worker.execute(this::cleanupAfterLaunch);
+    }
+    private void bookDrawn(){
+        if(!isFinishing()&&!isDestroyed())reportFullyDrawn();
     }
     private void cleanupPictures(){
         try{
@@ -150,14 +188,16 @@ public final class MainActivity extends Activity {
         return mode.equals("dark")||mode.equals("auto")&&
             (getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
     }
+    private int surfaceColor(){return night()?0xff101816:0xfff6f8f7;}
     private void colors(){
         boolean dark=night();
-        int bg=Color.parseColor(dark?"#101816":"#F6F8F7");
+        int bg=surfaceColor();
         frame.setBackgroundColor(bg);
-        web.setBackgroundColor(bg);
+        if(web!=null)web.setBackgroundColor(bg);
         launchMessage.setBackgroundColor(bg);
         launchMessage.setTextColor(Color.parseColor(dark?"#87DFBF":"#06705C"));
         Window window=getWindow();
+        window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg));
         if(Build.VERSION.SDK_INT>=30){
             window.setStatusBarColor(Color.TRANSPARENT);
             window.setNavigationBarColor(Color.TRANSPARENT);
@@ -187,7 +227,7 @@ public final class MainActivity extends Activity {
     private void answer(int seq,boolean ok,Object result){
         String code="receive("+seq+","+ok+","+encode(result)+")";
         runOnUiThread(()->{
-            if(!isFinishing()&&!isDestroyed())web.evaluateJavascript(code,null);
+            if(web!=null&&!isFinishing()&&!isDestroyed())web.evaluateJavascript(code,null);
         });
     }
     private static String encode(Object value){
@@ -211,11 +251,12 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void failed(){runOnUiThread(MainActivity.this::showLaunchFailure);}
         @JavascriptInterface public void shown(){
             runOnUiThread(()->{
-                if(isFinishing()||isDestroyed())return;
-                ready=true;
-                launchMessage.setVisibility(View.GONE);
-                for(String code:pending)web.evaluateJavascript(code,null);
-                pending.clear();
+                if(web==null||ready||isFinishing()||isDestroyed())return;
+                // An attached, invisible WebView can be shown from this callback.
+                // Its next draw will include the DOM rendered by start.js.
+                web.postVisualStateCallback(0,new WebView.VisualStateCallback(){
+                    @Override public void onComplete(long id){revealBook();}
+                });
             });
         }
         @JavascriptInterface public void call(int seq,String op,String data){
@@ -309,7 +350,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);receiveLink(i);}
     private void processIncoming(){
-        if(incoming==null)return;
+        if(!ready||incoming==null)return;
         String code=incoming;incoming=null;
         worker.execute(()->{
             try{emit("deskOpen",desk.review(code,false));}
@@ -438,19 +479,25 @@ public final class MainActivity extends Activity {
     }
     @Override public void onBackPressed(){if(ready)js("goBack()");else super.onBackPressed();}
     @Override protected void onResume(){
-        super.onResume();resumed=true;desk.resume();processIncoming();
-        if(ready)emit("resume",true);
+        super.onResume();resumed=true;
+        if(ready)resumeDesk();
     }
-    @Override protected void onPause(){resumed=false;desk.pause();super.onPause();}
+    private void resumeDesk(){desk.resume();processIncoming();emit("resume",true);}
+    @Override protected void onPause(){resumed=false;if(ready)desk.pause();super.onPause();}
     @Override public void onSaveInstanceState(Bundle out){
         super.onSaveInstanceState(out);
         if(draft.length()<180000)out.putString("draft",draft);
         out.putString("camera",camera);
+        out.putString("incoming",incoming);
     }
     @Override public void onDestroy(){
         desk.destroy();
-        web.removeJavascriptInterface("Phone");
-        web.destroy();
+        ui.removeCallbacks(launchTimeout);
+        if(web!=null){
+            frame.removeView(web);
+            web.removeJavascriptInterface("Phone");
+            web.destroy();
+        }
         worker.execute(()->db.close());worker.shutdown();
         super.onDestroy();
     }

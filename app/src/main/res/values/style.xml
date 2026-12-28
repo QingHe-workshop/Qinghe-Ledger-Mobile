@@ -1,5 +1,7 @@
 <resources>
     <color name="forest">#07826A</color>
+    <color name="window_surface">#F6F8F7</color>
+    <bool name="light_system_bars">true</bool>
     <style name="Theme.Qinghe" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
@@ -9,4 +11,13 @@
         <item name="android:colorAccent">@color/forest</item>
         <item name="android:fontFamily">sans</item>
     </style>
+    <style name="Theme.Qinghe.Main.Base" parent="Theme.Qinghe">
+        <item name="android:windowBackground">@color/window_surface</item>
+        <item name="android:statusBarColor">@color/window_surface</item>
+        <item name="android:navigationBarColor">@color/window_surface</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="Theme.Qinghe.Main" parent="Theme.Qinghe.Main.Base"/>
 </resources>

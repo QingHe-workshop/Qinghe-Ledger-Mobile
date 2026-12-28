@@ -46,12 +46,13 @@ async function main(){
     if(op==='desk.forget')view=initial
     return view
   }
-  window.Phone={startup(){return '{}'},init(){bridgeReady=true},shown(){window.homeShown=true},failed(){window.homeShown=false},remember(){},action(k){
+  window.Phone={startup(){return JSON.stringify(location.search==='?dark'?{mode:'dark',dark:true}:{})},init(){bridgeReady=true},shown(){window.homeShown=true},failed(){window.homeShown=false},remember(){},action(k){
    if(k==='scan')nativeEvent('cameraDenied',true)
    if(k==='archive')database('testArchive',{}).then(v=>nativeEvent('exported',v))
    if(k==='import')database('testPreview',{}).then(v=>nativeEvent('preview',v))
    if(k==='photo')nativeEvent('photos',['abcdef01-0000-0000-aaaa-123456789012.jpg'])},call(i,op,s){
    if(!bridgeReady)throw new Error('Database request before Phone.init: '+op)
+   if(location.search==='?fail'&&op==='list')return receive(i,false,'测试启动失败')
    if(op.startsWith('desk.'))return receive(i,true,pairPage(op,JSON.parse(s)))
    window.database(op,JSON.parse(s)).then(v=>receive(i,true,v),err=>receive(i,false,String(err)))
   }}
@@ -418,6 +419,14 @@ async function main(){
  await press('picture')
  await page.waitForFunction(()=>document.querySelector('.picture img').naturalWidth===180)
  await press('hideImage')
+ await page.goto('https://qinghe.invalid/index.html?dark')
+ await page.waitForFunction(()=>window.homeShown===true)
+ assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(16, 24, 22)')
+ assert.ok(await page.locator('.bill').count()>0)
+ await page.goto('https://qinghe.invalid/index.html?fail')
+ await page.waitForFunction(()=>window.homeShown===false)
+ assert.match(await page.locator('main').innerText(),/暂时无法打开账本/)
+ console.log('PASS: dark startup with saved bills, startup query failure reaches Phone.failed')
  console.log('PASS: income defaults and switch, management, empty actions, undo, ZIP preview/restore with real JPEG and fresh database, duplicates, errors')
  console.log('PASS: startup, ledger, entry, tags, photo callback, CRUD, calendar, custom periods, daily heatmap, privacy, drilldowns, leap day, trends, emoji groups/search, small screens, themes')
  console.log('Contrast samples',count,'min',min.toFixed(3))

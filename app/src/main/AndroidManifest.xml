@@ -11,7 +11,7 @@
         android:usesCleartextTraffic="false" android:theme="@style/Theme.Qinghe">
         <activity android:name="cn.qinghe.ledger.ScanActivity" android:screenOrientation="portrait" android:exported="false"/>
         <activity android:name="cn.qinghe.ledger.MainActivity" android:exported="true" android:launchMode="singleTask"
-            android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.Qinghe.Main" android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:windowSoftInputMode="adjustResize" android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

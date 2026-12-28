@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.Qinghe.Main" parent="Theme.Qinghe.Main.Base">
+        <item name="android:windowSplashScreenBackground">@color/window_surface</item>
+    </style>
+</resources>
