@@ -71,7 +71,10 @@ let meta={categories:[],tags:[]},cats={},tags={}
 const categoryName=c=>c.name==='其他'?kindLabel(c.kind)+'其他':c.name
 const categoriesFor=(kind,keep)=>meta.categories.filter(c=>c.kind===kind&&(!c.historical||c.id===keep))
 async function refresh(){
-  meta=await api('meta')
+  setMeta(await api('meta'))
+}
+function setMeta(data){
+  meta=data
   cats={};tags={}
   meta.categories.forEach((c,i)=>cats[c.id]={...c,i})
   meta.tags.forEach(t=>tags[t.id]=t)
@@ -109,13 +112,13 @@ function renderNav(){
   $('#nav').innerHTML=item('book','BookOpen','账单')+item('calendar','CalendarDays','日历')+
     btn('add','',ico('Plus',30),'fab','记一笔')+item('stats','ChartNoAxesColumn','统计')+item('me','UserRound',online()?'共享中':'我的')
 }
-function render(keep=false){
+function render(keep=false,initialList){
   renderNav()
   generation++
   if(!keep)$('#main').scrollTop=0
   if(tab==='me')return renderMe()
   if(tab==='stats')return renderStats(keep)
-  return renderBook(keep)
+  return renderBook(keep,initialList)
 }
 click.tab=async k=>{
   if(k===tab&&!detail){$('#main').scrollTop=0;return}

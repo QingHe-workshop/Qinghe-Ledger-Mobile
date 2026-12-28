@@ -25,8 +25,9 @@ function nativeEvent(event,value){
 async function start(){
   // Register the response channel before the very first SQLite request.
   Phone.init()
-  await refresh()
-  await render()
+  const home=await api('home',bounds(selected))
+  setMeta(home.meta)
+  await render(false,home.list)
   if(boot.draft)openDraft(JSON.parse(boot.draft),true)
   Phone.shown()
 }

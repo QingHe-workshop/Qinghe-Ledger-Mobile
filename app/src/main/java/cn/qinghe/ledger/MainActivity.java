@@ -1,9 +1,6 @@
 package cn.qinghe.ledger;
 
 import android.annotation.SuppressLint;
-import android.animation.ObjectAnimator;
-import android.animation.PropertyValuesHolder;
-import android.animation.ValueAnimator;
 import android.app.*;
 import android.content.*;
 import android.content.res.Configuration;
@@ -12,10 +9,8 @@ import android.net.Uri;
 import android.os.*;
 import android.provider.MediaStore;
 import android.view.*;
-import android.view.animation.AccelerateDecelerateInterpolator;
 import android.webkit.*;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import org.json.*;
@@ -32,8 +27,6 @@ public final class MainActivity extends Activity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private WebView web;
     private FrameLayout frame;
-    private ImageView launchLogo;
-    private ObjectAnimator launchMotion;
     private TextView launchMessage;
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final Runnable launchTimeout=this::showLaunchFailure;
@@ -70,11 +63,6 @@ public final class MainActivity extends Activity {
             if(incoming==null)incoming=state.getString("incoming");
         }
         frame=new FrameLayout(this);
-        launchLogo=new ImageView(this);
-        launchLogo.setImageResource(getApplicationInfo().icon);
-        launchLogo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        int logoSize=Math.round(72*getResources().getDisplayMetrics().density);
-        frame.addView(launchLogo,new FrameLayout.LayoutParams(logoSize,logoSize,Gravity.CENTER));
         launchMessage=new TextView(this);
         launchMessage.setGravity(Gravity.CENTER);
         launchMessage.setTextSize(16);
@@ -159,39 +147,10 @@ public final class MainActivity extends Activity {
     private void showLaunchFailure(){
         if(ready||isFinishing()||isDestroyed())return;
         ui.removeCallbacks(launchTimeout);
-        dismissLaunchLogo();
         launchMessage.setText("暂时无法打开账本\n\n点此重试");
         launchMessage.setOnClickListener(v->recreate());
         launchMessage.setFocusable(true);
         launchMessage.setVisibility(View.VISIBLE);
-    }
-    private void startLaunchMotion(){
-        if(launchLogo==null||launchMotion!=null||!ValueAnimator.areAnimatorsEnabled())return;
-        float rise=4*getResources().getDisplayMetrics().density;
-        launchMotion=ObjectAnimator.ofPropertyValuesHolder(launchLogo,
-            PropertyValuesHolder.ofFloat(View.TRANSLATION_Y,0,-rise),
-            PropertyValuesHolder.ofFloat(View.SCALE_X,1f,1.055f),
-            PropertyValuesHolder.ofFloat(View.SCALE_Y,1f,1.055f));
-        launchMotion.setDuration(640);
-        launchMotion.setInterpolator(new AccelerateDecelerateInterpolator());
-        launchMotion.setRepeatMode(ValueAnimator.REVERSE);
-        launchMotion.setRepeatCount(ValueAnimator.INFINITE);
-        launchMotion.start();
-    }
-    private void stopLaunchMotion(){
-        if(launchMotion==null)return;
-        launchMotion.cancel();
-        launchMotion=null;
-        launchLogo.setTranslationY(0);
-        launchLogo.setScaleX(1);
-        launchLogo.setScaleY(1);
-    }
-    private void dismissLaunchLogo(){
-        stopLaunchMotion();
-        if(launchLogo!=null){
-            frame.removeView(launchLogo);
-            launchLogo=null;
-        }
     }
     private void revealBook(){
         if(web==null||ready||isFinishing()||isDestroyed())return;
@@ -202,7 +161,6 @@ public final class MainActivity extends Activity {
         web.setVisibility(View.VISIBLE);
         // The visual-state callback guarantees the next WebView draw. Switch
         // both layers in this traversal so the shell cannot intercept input.
-        dismissLaunchLogo();
         launchMessage.setVisibility(View.GONE);
         for(String code:pending)web.evaluateJavascript(code,null);
         pending.clear();
@@ -525,12 +483,10 @@ public final class MainActivity extends Activity {
     @Override protected void onResume(){
         super.onResume();resumed=true;
         if(ready)resumeDesk();
-        else startLaunchMotion();
     }
     private void resumeDesk(){desk.resume();processIncoming();emit("resume",true);}
     @Override protected void onPause(){
         resumed=false;
-        stopLaunchMotion();
         if(ready)desk.pause();
         super.onPause();
     }
@@ -543,7 +499,6 @@ public final class MainActivity extends Activity {
     @Override public void onDestroy(){
         desk.destroy();
         ui.removeCallbacks(launchTimeout);
-        dismissLaunchLogo();
         if(web!=null){
             frame.removeView(web);
             web.removeJavascriptInterface("Phone");

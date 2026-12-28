@@ -34,6 +34,7 @@ async function main(){
  await page.exposeFunction('database',(op,p)=>op==='settings'?Promise.resolve(p.mode==='dark'):call(op,p))
  await page.addInitScript(()=>{
   let bridgeReady=false
+  window.startupOps=[]
   const host={label:'书房电脑',ip:'192.168.1.22',fingerprint:'A91D 83BE 06D2 7754',id:'abc'}
   const initial={phase:'idle',hosts:[],active:''}
   let view=initial
@@ -51,8 +52,9 @@ async function main(){
    if(k==='archive')database('testArchive',{}).then(v=>nativeEvent('exported',v))
    if(k==='import')database('testPreview',{}).then(v=>nativeEvent('preview',v))
    if(k==='photo')nativeEvent('photos',['abcdef01-0000-0000-aaaa-123456789012.jpg'])},call(i,op,s){
+   if(window.homeShown===undefined)window.startupOps.push(op)
    if(!bridgeReady)throw new Error('Database request before Phone.init: '+op)
-   if(location.search==='?fail'&&op==='list')return receive(i,false,'测试启动失败')
+   if(location.search==='?fail'&&op==='home')return receive(i,false,'测试启动失败')
    if(op.startsWith('desk.'))return receive(i,true,pairPage(op,JSON.parse(s)))
    window.database(op,JSON.parse(s)).then(v=>receive(i,true,v),err=>receive(i,false,String(err)))
   }}
@@ -77,6 +79,7 @@ async function main(){
  }
  await page.waitForSelector('.empty')
  await page.waitForFunction(()=>window.homeShown===true)
+ assert.deepEqual(await page.evaluate(()=>window.startupOps),['home'])
  assert.equal(await page.locator('#nav .fab').count(),1)
  await snap('empty')
  const day=await page.evaluate(()=>today()),m=day.slice(0,7)
@@ -421,6 +424,7 @@ async function main(){
  await press('hideImage')
  await page.goto('https://qinghe.invalid/index.html?dark')
  await page.waitForFunction(()=>window.homeShown===true)
+ assert.deepEqual(await page.evaluate(()=>window.startupOps),['home'])
  assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(16, 24, 22)')
  assert.ok(await page.locator('.bill').count()>0)
  await page.goto('https://qinghe.invalid/index.html?fail')

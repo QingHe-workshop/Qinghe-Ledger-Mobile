@@ -119,6 +119,7 @@ final class Ledger {
         switch(op){
         case "meta": return meta();
         case "list": return list(p);
+        case "home": return obj("meta",meta(),"list",list(p));
         case "stats": return stats(p);
         case "save": return save(p);
         case "delete":

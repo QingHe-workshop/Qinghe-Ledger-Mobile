@@ -50,10 +50,10 @@ function chips(){
   return `<div class="between summary">${btn('filter','',values.join(' · '),'ellipsis')}${ib('clear','X','清除筛选','','',17)}</div>`
 }
 function totals(ds){return ds.reduce((t,d)=>({income:t.income+d.income,expense:t.expense+d.expense,n:t.n+d.n}),{income:0,expense:0,n:0})}
-async function renderBook(keep){
+async function renderBook(keep,initialList){
   const rev=generation,cal=tab==='calendar', f=!cal&&hasFilters()
   let q=f?{...filters,start:filters.start||all.start,end:filters.end||all.end}:bounds(selected)
-  const data=await api('list',q)
+  const data=initialList??await api('list',q)
   if(rev!==generation)return
   byDay={};data.days.forEach(d=>byDay[d.day]=d)
   const t=totals(data.days)
