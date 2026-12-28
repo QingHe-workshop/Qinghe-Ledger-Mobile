@@ -46,7 +46,7 @@ New-Item -ItemType Directory -Force -Path "$tmp/classes","$tmp/dex" | Out-Null
 $manifest=(Get-Content -LiteralPath "$src/AndroidManifest.xml" -Raw -Encoding utf8).Replace('<manifest ', '<manifest package="cn.qinghe.ledger" ')
 [IO.File]::WriteAllText("$tmp/AndroidManifest.xml",$manifest,[Text.UTF8Encoding]::new($false))
 Invoke-BuildStep "$Tools/aapt2.exe" @('compile','--dir',"$src/res",'-o',"$tmp/res.zip")
-Invoke-BuildStep "$Tools/aapt2.exe" @('link','--manifest',"$tmp/AndroidManifest.xml",'-I',$android,'-A',"$src/assets",'--min-sdk-version','29','--target-sdk-version','35','--version-code','7','--version-name','1.1.2','-o',"$tmp/app.apk","$tmp/res.zip")
+Invoke-BuildStep "$Tools/aapt2.exe" @('link','--manifest',"$tmp/AndroidManifest.xml",'-I',$android,'-A',"$src/assets",'--min-sdk-version','29','--target-sdk-version','35','--version-code','8','--version-name','1.1.3','-o',"$tmp/app.apk","$tmp/res.zip")
 $libs=(Get-ChildItem -LiteralPath "$PSScriptRoot/app/libs" -Filter '*.jar' | Sort-Object Name).FullName
 if($libs.Count -ne 5){throw 'Expected five bundled scanner and network libraries'}
 $files=(Get-ChildItem -Recurse -Path "$src/java" -Filter '*.java').FullName
