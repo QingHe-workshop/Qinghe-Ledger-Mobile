@@ -1,10 +1,27 @@
-# 青禾记账 · Android 2.0 试用
+# 青禾记账 · Android
 
-本分支从 1.1.4（de8bdb2）开始，使用 Kotlin 和 Jetpack Compose 绘制界面。可离线记账，无需登录。历史目录「预览」和「界面预览.png」保留 1.x 设计参考。新界面截图由 Android 测试生成，见 [验收记录](验收记录.md)。
+离线记录日常收支，按月查看结余、分类和趋势。账本和照片保存在手机上，无需注册。支持 Android 10 及以上。
 
-## 本地试用
+[下载 1.1.4 正式版 APK](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.4/Qinghe-Ledger-Mobile-1.1.4.apk) · [SHA-256 校验文件](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.4/Qinghe-Ledger-Mobile-1.1.4.apk.sha256) · [手机版主页](https://fengshaw1.github.io/Qinghe-Ledger-Mobile/) · [电脑版](https://fengshaw1.github.io/Qinghe-Ledger-Desktop/)
 
-支持 Android 10 及以上。试用版名为「青禾记账·2.0 试用」，包名 `cn.qinghe.ledger.v2preview`。可和正式版并存，两个应用分别保存账本、附件、主题及电脑授权。请保留正式版及其原始备份。
+| 版本 | 获取方式 | 适合谁 |
+| --- | --- | --- |
+| **1.1.4 正式版** | [发布说明和安装包](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/tag/v1.1.4) | 日常使用，继续使用已有账本 |
+| **2.0 原生试用版** | [从主分支构建](#构建和测试) · [验收记录](验收记录.md) | 体验新界面、测试备份兼容性 |
+
+升级正式版前，请先在「我的 → 完整备份 ZIP」保存账本。1.1.1 起正式签名已更换。使用 1.1.0 或更早版本时，请把备份保存在卸载后仍可访问的位置，验证能恢复后再迁移。**如果提示签名不匹配，请保留原应用，卸载会清除本地账本。**
+
+## 2.0 原生试用版
+
+主分支基于 1.1.4 将界面重写为 Kotlin 和 Jetpack Compose，沿用 SQLite 账本、备份格式和电脑端只读协议。录入时金额始终可见，切换月份或筛选条件会丢弃旧分页结果。点统计图可回看对应的账单。
+
+| 账单首页 | 快速录入 | 按日补记 | 支出热力图 |
+| --- | --- | --- | --- |
+| ![账单首页](docs/native-v2/saved.png) | ![录入支出](docs/native-v2/entry.png) | ![日历](docs/native-v2/calendar.png) | ![统计](docs/native-v2/stats.png) |
+
+截图使用模拟数据。可在[手机版主页](https://fengshaw1.github.io/Qinghe-Ledger-Mobile/#native)查看大图。
+
+试用版名为「青禾记账·2.0 试用」，包名 `cn.qinghe.ledger.v2preview`。可和正式版并存，两个应用分别保存账本、附件、主题及电脑授权。请保留正式版及其原始备份。
 
 - 从底部「＋」开始，输入收入或支出，可选日期、分类、标签、照片和备注。点账单编辑或删除，删除后可撤销。日历的千、万等缩写为四舍五入，点日期查看精确值。
 - 在账单顶部选择月份、搜索备注或组合筛选。点击眼睛隐藏金额。统计支持自选时段、热力图、分类占比、趋势和标签明细。
@@ -19,13 +36,13 @@
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Check
 ```
 
-本机已有 Gradle 8.9、SDK、Gradle 和 Robolectric 缓存以及可选的本地 Maven 仓库。以下是本次实测使用的离线路径，其他电脑按需替换。只构建时可以移除 -Check。
+如已准备 Gradle 8.9、SDK、Gradle 和 Robolectric 缓存，可直接使用本地 Gradle。下面以 PowerShell 为例，按本机环境替换路径。`tooling/m2` 为可选的本地 Maven 仓库，需自行准备。只构建时可以移除 `-Check`。
 
 ```powershell
 $env:JAVA_HOME = 'C:\Android\jdk-17.0.21.1+2'
 $env:ANDROID_HOME = 'C:\Android\sdk'
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
-$gradle = "$HOME\.gradle\wrapper\dists\gradle-8.9-bin\78qddjpeqn5v6yec3xb8kv9ca\gradle-8.9\bin\gradle.bat"
+$gradle = 'C:\Android\gradle-8.9\bin\gradle.bat'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Gradle $gradle -OfflineRepo tooling/m2 -Offline -Check
 ```
 
