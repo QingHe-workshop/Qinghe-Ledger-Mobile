@@ -2,18 +2,19 @@
 
 离线记录日常收支，按月查看结余、分类和趋势。账本和照片保存在手机上，无需注册。支持 Android 10 及以上。
 
-[下载 1.1.4 正式版 APK](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.4/Qinghe-Ledger-Mobile-1.1.4.apk) · [SHA-256 校验文件](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v1.1.4/Qinghe-Ledger-Mobile-1.1.4.apk.sha256) · [手机版主页](https://fengshaw1.github.io/Qinghe-Ledger-Mobile/) · [电脑版](https://fengshaw1.github.io/Qinghe-Ledger-Desktop/)
+[下载 2.0 正式版 APK](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v2.0/Qinghe-Ledger-Mobile-2.0.apk) · [SHA-256 校验文件](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/download/v2.0/Qinghe-Ledger-Mobile-2.0.apk.sha256) · [手机版主页](https://fengshaw1.github.io/Qinghe-Ledger-Mobile/) · [电脑版](https://fengshaw1.github.io/Qinghe-Ledger-Desktop/)
 
 | 版本 | 获取方式 | 适合谁 |
 | --- | --- | --- |
-| **1.1.4 正式版** | [发布说明和安装包](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/tag/v1.1.4) | 日常使用，继续使用已有账本 |
-| **2.0 原生试用版** | [从主分支构建](#构建和测试) · [验收记录](验收记录.md) | 体验新界面、测试备份兼容性 |
+| **2.0 正式版** | [发布说明和安装包](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/tag/v2.0) | 使用新界面，可从 1.1.1–1.1.4 覆盖升级 |
+| **1.1.4 正式版（旧版）** | [发布说明和安装包](https://github.com/fengshaw1/Qinghe-Ledger-Mobile/releases/tag/v1.1.4) | 继续使用旧界面 |
+| **2.0 原生试用版** | [从主分支构建](#构建和测试) · [验收记录](验收记录.md) | 与正式版并存，体验或测试备份兼容性 |
 
-升级正式版前，请先在「我的 → 完整备份 ZIP」保存账本。1.1.1 起正式签名已更换。使用 1.1.0 或更早版本时，请把备份保存在卸载后仍可访问的位置，验证能恢复后再迁移。**如果提示签名不匹配，请保留原应用，卸载会清除本地账本。**
+升级到 2.0 前，请先在「我的 → 完整备份 ZIP」保存账本。2.0 沿用 1.1.1 起的包名和正式签名，可从 1.1.1–1.1.4 直接覆盖安装。使用 1.1.0 或更早版本时，请把备份保存在卸载后仍可访问的位置，验证能恢复后再迁移。**如果提示签名不匹配，请保留原应用，卸载会清除本地账本。**
 
-## 2.0 原生试用版
+## 2.0 原生版
 
-主分支基于 1.1.4 将界面重写为 Kotlin 和 Jetpack Compose，沿用 SQLite 账本、备份格式和电脑端只读协议。录入时金额始终可见，切换月份或筛选条件会丢弃旧分页结果。点统计图可回看对应的账单。
+2.0 基于 1.1.4 将界面重写为 Kotlin 和 Jetpack Compose，沿用 SQLite 账本、备份格式和电脑端只读协议。正式版保留包名 `cn.qinghe.ledger`、`qinghe` 链接协议和 1.1.1 起的正式签名，可直接覆盖升级。录入时金额始终可见，切换月份或筛选条件会丢弃旧分页结果。点统计图可回看对应的账单。
 
 | 账单首页 | 快速录入 | 按日补记 | 支出热力图 |
 | --- | --- | --- | --- |
