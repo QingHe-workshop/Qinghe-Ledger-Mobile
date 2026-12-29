@@ -99,8 +99,9 @@ private const val access = "仅在应用处于前台时共享。电脑可以读�
                 }
             }
         }
-        Hint("账本保存在本机，请定期备份。",Modifier.align(Alignment.CenterHorizontally))
-        Hint("青禾记账 2.0",Modifier.align(Alignment.CenterHorizontally))
+        Column(Modifier.background(paper,rounded)) {
+            Menu(I.ic_info,"关于","2.0") {dialog="about"}
+        }
     }
     when(dialog) {
         "archive" -> Confirm("完整备份 ZIP","$count 笔账单，包含图片、分类和标签。\n\n恢复时，请在「我的 → 导入与恢复」中选择原始 ZIP，无需解压。\n\n$privateFile","保存完整备份",::close) {
@@ -114,6 +115,10 @@ private const val access = "仅在应用处于前台时共享。电脑可以读�
         }
         "import" -> Confirm("导入与恢复","请选择青禾记账导出的原始文件，先预览再导入。\n\nZIP 可恢复图片，无需解压。CSV 仅含表格。同一笔账单只导入一次，请优先选择 ZIP。","选择文件",::close) {
             close();action("import")
+        }
+        "about" -> Modal("关于",::close,{Primary("知道了",click=::close)}) {
+            Title("青禾记账 2.0")
+            Hint("账本保存在本机，请定期备份。")
         }
     }
 }
